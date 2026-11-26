@@ -500,12 +500,10 @@ async def on_message(message):
             
             if members:
                 for m in members:
-                    # 수정된 리그 조건 (전설 리그만 원할 경우)
-                    league = m.get("league", {})
-                    if league and league.get("name") == "Legend League":
-                        m['clan'] = {'name': info["name"]}
-                        m['clan_tag'] = tag
-                        all_combined_members.append(m)
+                    m['clan'] = {'name': info["name"]}
+                    m['clan_tag'] = tag
+                    all_combined_members.append(m)
+                        
 
         print(f"필터링 후 총 합산 인원: {len(all_combined_members)}명")
 
