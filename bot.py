@@ -124,7 +124,7 @@ class RankingView(View):
         self.title = title
         self.fetch_func = fetch_func
         self.current_page = 0
-        self.chunk_size = 100
+        self.chunk_size = 50
         self.update_chunks()
 
         # 페이지가 1개 이하일 경우 네비게이션 버튼 제거
