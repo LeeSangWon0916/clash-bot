@@ -355,7 +355,7 @@ async def daily_task(channel_a, channel_b):
 
     while True:
         now_kst = datetime.now(KST)
-        target_time = now_kst.replace(hour=14, minute=5, second=0, microsecond=0)
+        target_time = now_kst.replace(hour=16, minute=24, second=0, microsecond=0)
 
         if now_kst >= target_time:
             target_time += timedelta(days=1)
@@ -394,11 +394,10 @@ async def daily_task(channel_a, channel_b):
             members = await get_clan_members(tag)
             if members:
                 for m in members:
-                    league_tier = m.get("leagueTier", {})
-                    if league_tier and league_tier.get("name") == "Legend I":
-                        m['clan'] = {'name': info["name"]}
-                        m['clan_tag'] = tag
-                        all_combined_members.append(m)
+                    m['clan'] = {'name': info["name"]}
+                    m['clan_tag'] = tag
+                    all_combined_members.append(m)
+                        
 
         if all_combined_members:
             # 1. 전체 인원을 트로피 순으로 정렬
