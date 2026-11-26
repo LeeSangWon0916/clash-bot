@@ -212,7 +212,7 @@ class RankingView(View):
 
                 if matched_clan:
                     # 우리 클랜원인 경우: 클랜명 표시 + 파란 글씨 링크
-                    line = f"[`{rank_str}` `{trophy_str}` **{player_name} ({matched_clan}) {diff_str}**](https://clashofclans.com)"
+                    line = f"[`{rank_str}` `{trophy_str}` **{player_name} {diff_str}**](https://clashofclans.com)"
                 else:
                     # 일반 유저인 경우: 기본 텍스트
                     line = f"`{rank_str}` `{trophy_str}` {player_name} {diff_str}"
