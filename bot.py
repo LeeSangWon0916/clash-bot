@@ -136,7 +136,7 @@ class RankingView(View):
         if "Korea Ranking" not in self.title:
             self.add_item(GoogleSheetButton(self.players_data))
 
-    def update_chunks(self):
+    '''def update_chunks(self):
         all_lines = []
         is_korea_ranking = "Korea Ranking" in self.title
 
@@ -167,6 +167,55 @@ class RankingView(View):
                     line = f"{rank_val}. [**{display_text} (노력)**](https://clashofclans.com)"
                 else:
                     line = f"{rank_val}. {player_name} ({trophy_val})"
+            else:
+                rank_str = f"{rank_val:>2}"
+                trophy_str = f"{trophy_val:>4}"
+                line = f"[`{rank_str}`](https://clashofclans.com) `{trophy_str}` {player_name} | {clan_name}"
+
+            all_lines.append(line)
+            
+        self.chunks = [all_lines[i : i + self.chunk_size] for i in range(0, len(all_lines), self.chunk_size)]'''
+
+    
+    def update_chunks(self):
+        all_lines = []
+        is_korea_ranking = "Korea Ranking" in self.title
+        target_clans = ["백의", "적의", "신의", "KoreaClan", "Onda2", "On다", "백의CWL", "노력"]
+
+        for idx, p in enumerate(self.players_data, 1):
+            player_name = p['name']
+            rank_val = p.get('rank', idx)
+            trophy_val = p['trophies']
+            clan_info = p.get("clan")
+            clan_name = clan_info.get("name", "") if clan_info else ""
+            
+            if is_korea_ranking:
+                # 1. 등락폭 계산
+                prev_rank = p.get('previousRank')
+                if prev_rank is None or prev_rank <= 0:
+                    diff_str = "(NEW)"
+                else:
+                    diff = prev_rank - rank_val
+                    if diff > 0:
+                        diff_str = f"(▲{diff})"
+                    elif diff < 0:
+                        diff_str = f"(▽{abs(diff)})"
+                    else:
+                        diff_str = "(-)"
+
+                # 2. 소속 클랜 확인 (파란 글씨 대상 여부)
+                matched_clan = next((c for c in target_clans if c in clan_name), None)
+
+                # 3. 줄 포맷팅 (클랜 랭킹과 동일한 정렬)
+                rank_str = f"{rank_val:>2}"
+                trophy_str = f"{trophy_val:>4}"
+
+                if matched_clan:
+                    # 우리 클랜원인 경우: 클랜명 표시 + 파란 글씨 링크
+                    line = f"[`{rank_str}` `{trophy_str}` **{player_name} ({matched_clan}) {diff_str}**](https://clashofclans.com)"
+                else:
+                    # 일반 유저인 경우: 기본 텍스트
+                    line = f"`{rank_str}` `{trophy_str}` {player_name} {diff_str}"
             else:
                 rank_str = f"{rank_val:>2}"
                 trophy_str = f"{trophy_val:>4}"
