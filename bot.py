@@ -453,4 +453,82 @@ async def on_ready():
     except Exception as e:
         print(f"❌ 오류 발생: {e}")
 
+
+
+
+@client.event
+async def on_message(message):
+    if message.author.bot:
+        return
+
+    if message.content == "!test":
+        await message.channel.send("🔄 랭킹 출력 테스트를 시작합니다...")
+        
+        channel_a = await client.fetch_channel(CHANNEL_ID_A)
+        channel_b = await client.fetch_channel(CHANNEL_ID_B)
+        
+        KST = timezone(timedelta(hours=9))
+        date_str = datetime.now(KST).strftime("%m/%d-%I %p") # 윈도우/리눅스 호환을 위해 %-I 대신 %I 권장
+
+        # 1. Korea Ranking 테스트
+        players = get_top_players()
+        if players:
+            await send_ranking_with_buttons(channel_a, players, f"Korea Ranking ({date_str})", fetch_func=get_top_players)
+
+        # 2. Clan Ranking 테스트
+        clan_info_list = [
+            {"name": "백의", "tag": os.environ.get("CLAN_TAG_WHITE")},
+            {"name": "적의", "tag": os.environ.get("CLAN_TAG_RED")},
+            {"name": "신의", "tag": os.environ.get("CLAN_TAG_GOD")},
+            {"name": "백의종군", "tag": os.environ.get("CLAN_TAG_BJ")},
+            {"name": "Onda2", "tag": os.environ.get("CLAN_TAG_ONDA2")},
+            {"name": "On다", "tag": os.environ.get("CLAN_TAG_ONDA")},
+            {"name": "KoreaClan", "tag": os.environ.get("CLAN_TAG_KOREA")},
+            {"name": "백의CWL", "tag": os.environ.get("CLAN_TAG_CWL")},
+            {"name": "노력", "tag": os.environ.get("CLAN_TAG_NO")}
+        ]
+
+        all_combined_members = []
+        for info in clan_info_list:
+            tag = info["tag"]
+            if not tag:
+                print(f"⚠️ 환경변수 누락: {info['name']}")
+                continue
+            
+            members = await get_clan_members(tag)
+            print(f"[{info['name']}] 불러온 인원 수: {len(members)}") # 디버깅용 로그
+            
+            if members:
+                for m in members:
+                    # 수정된 리그 조건 (전설 리그만 원할 경우)
+                    league = m.get("league", {})
+                    if league and league.get("name") == "Legend League":
+                        m['clan'] = {'name': info["name"]}
+                        m['clan_tag'] = tag
+                        all_combined_members.append(m)
+
+        print(f"필터링 후 총 합산 인원: {len(all_combined_members)}명")
+
+        if all_combined_members:
+            all_combined_members.sort(key=lambda x: int(x.get('trophies', 0)), reverse=True)
+            all_combined_members = [m for m in all_combined_members if int(m.get('trophies', 0)) >= 4000]
+            top_100_combined = all_combined_members[:100]
+            
+            for idx, m in enumerate(top_100_combined, 1):
+                m['rank'] = idx
+            
+            await send_ranking_with_buttons(
+                channel_b, 
+                top_100_combined, 
+                f"Clan Ranking ({date_str})",
+                fetch_func=None
+            )
+            await message.channel.send("✅ 테스트 완료!")
+        else:
+            await message.channel.send("❌ 합산된 클랜원 데이터가 0명입니다. Koyeb 로그를 확인하세요.")
+
+
+
+
+
 client.run(TOKEN)
